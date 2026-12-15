@@ -66,7 +66,6 @@ EMBEDDED_APP_DEMO_USER_EMAIL=<email>
 EMBEDDED_APP_DEMO_USER_NAME=<name>
 NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_FILE=embed.js   # default: embed.min.js
 ```
-Set `EMBEDDED_APP_DEMO_USER_ID` to sign Marint in as a meaningful end user.
 
 ## Usage
 ![Company Embedded Widget Diagram](public/windwardEmbeddedWidget.png)
