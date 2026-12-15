@@ -1,5 +1,8 @@
 export type Metadata = {
     tenantId: string;
+    userId?: string;
+    email?: string;
+    name?: string;
 }
 
 export type EmbeddedAppCodeVariables = {

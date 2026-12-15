@@ -62,12 +62,16 @@ export default Index;
 // Retrieves the embedded app code required for embedding the application.
 // tenantId is optional and is needed to be able to show only a specific tenant shipments.
 // If tenantId is not provided, all shipments of the client are shown.
+// userId, email and name identify the end user for an embedded Marint client; OFV clients ignore them.
 export async function getServerSideProps() {
     const code: string = await getEmbeddedAppCodeResponse({
         clientId: process.env.EMBEDDED_APP_SCRIPT_CLIENT_ID!,
         clientSecret: process.env.EMBEDDED_APP_SCRIPT_CLIENT_SECRET!,
         metadata: {
-            tenantId: "tenantId_demo"
+            tenantId: process.env.EMBEDDED_APP_DEMO_TENANT_ID ?? "tenantId_demo",
+            userId: process.env.EMBEDDED_APP_DEMO_USER_ID ?? "userId_demo",
+            email: process.env.EMBEDDED_APP_DEMO_USER_EMAIL,
+            name: process.env.EMBEDDED_APP_DEMO_USER_NAME
         }
     });
 

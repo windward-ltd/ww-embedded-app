@@ -39,4 +39,43 @@ describe('Index page', () => {
 
         expect(props.code).toBe(mockEmbeddedAppCode);
     });
+
+    describe('code metadata', () => {
+        const envKeys = [
+            'EMBEDDED_APP_DEMO_TENANT_ID',
+            'EMBEDDED_APP_DEMO_USER_ID',
+            'EMBEDDED_APP_DEMO_USER_EMAIL',
+            'EMBEDDED_APP_DEMO_USER_NAME',
+        ];
+
+        afterEach(() => {
+            envKeys.forEach(key => delete process.env[key]);
+        });
+
+        it.each([
+            [
+                'the demo defaults',
+                {},
+                {tenantId: 'tenantId_demo', userId: 'userId_demo', email: undefined, name: undefined},
+            ],
+            [
+                'the configured end user',
+                {
+                    EMBEDDED_APP_DEMO_TENANT_ID: 'tenant-1',
+                    EMBEDDED_APP_DEMO_USER_ID: 'user-1',
+                    EMBEDDED_APP_DEMO_USER_EMAIL: 'user-1@example.com',
+                    EMBEDDED_APP_DEMO_USER_NAME: 'User One',
+                },
+                {tenantId: 'tenant-1', userId: 'user-1', email: 'user-1@example.com', name: 'User One'},
+            ],
+        ])('sends %s', async (_, env, expectedMetadata) => {
+            Object.assign(process.env, env);
+
+            await getServerSideProps();
+
+            expect(utils.getEmbeddedAppCodeResponse).toHaveBeenLastCalledWith(
+                expect.objectContaining({metadata: expectedMetadata})
+            );
+        });
+    });
 });

@@ -69,6 +69,8 @@ embeddedAppCode({
 
 Please note, passing a `tenantId` is required in order to show only the specific tenant shipments.
 
+For an embedded Marint client, `metadata` also identifies the customer's end user: `userId` (mandatory), `email` and `name`. Windward signs Marint in as that end user. This example page reads them from `EMBEDDED_APP_DEMO_TENANT_ID`, `EMBEDDED_APP_DEMO_USER_ID`, `EMBEDDED_APP_DEMO_USER_EMAIL` and `EMBEDDED_APP_DEMO_USER_NAME`, and points `NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN` at the Marint app origin. OFV clients ignore these fields.
+
 ---
 
 As shown in the above diagram, the received code from our API needs to be injected to our widget with the `data-tenant-code` attribute shown below.
