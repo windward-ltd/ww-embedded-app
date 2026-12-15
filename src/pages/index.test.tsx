@@ -1,5 +1,10 @@
 import { render } from '@testing-library/react';
-import Index, { getServerSideProps, WINDWARD_EMBEDDED_SCRIPT_ID, WINDWARD_EMBEDDED_CLASSNAME } from '../pages/index';
+import Index, {
+    getEmbeddedScriptSrc,
+    getServerSideProps,
+    WINDWARD_EMBEDDED_SCRIPT_ID,
+    WINDWARD_EMBEDDED_CLASSNAME
+} from '../pages/index';
 import * as utils from '@/utils/utils';
 import {mockEmbeddedAppCode} from "@/utils/mocks";
 
@@ -76,6 +81,31 @@ describe('Index page', () => {
             expect(utils.getEmbeddedAppCodeResponse).toHaveBeenLastCalledWith(
                 expect.objectContaining({metadata: expectedMetadata})
             );
+        });
+    });
+
+    describe('embed script src', () => {
+        const originalOrigin = process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN;
+
+        beforeEach(() => {
+            process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN = 'https://embed.example.com';
+        });
+
+        afterEach(() => {
+            process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN = originalOrigin;
+            delete process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_FILE;
+        });
+
+        it.each([
+            ['the default file', undefined, '', 'https://embed.example.com/embed.min.js?'],
+            ['the configured file', 'embed.js', '', 'https://embed.example.com/embed.js?'],
+            ['the url params', undefined, 'filters=soon', 'https://embed.example.com/embed.min.js?filters=soon'],
+        ])('uses %s', (_, file, urlParams, expectedSrc) => {
+            if (file) {
+                process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_FILE = file;
+            }
+
+            expect(getEmbeddedScriptSrc(urlParams)).toBe(expectedSrc);
         });
     });
 });

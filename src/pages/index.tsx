@@ -15,6 +15,9 @@ const windwardEmbeddedDivStyle = {
 const FILTERS_URL_PARAM = 'filters';
 const SEARCH_TERMS_PARAM = 'searchTerms';
 
+export const getEmbeddedScriptSrc = (urlParams: string) =>
+    `${process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN}/${process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_FILE ?? 'embed.min.js'}?${urlParams}`;
+
 // The following object contains a mapping of the available filter names and their url params.
 // {
 //     'Arriving soon (1-3 days)': 'soon',
@@ -52,7 +55,7 @@ function Index({code}: InferGetServerSidePropsType<typeof getServerSideProps>) {
             {/* The following script must be placed below the div element.
                 This ensures that the fetched script can find and interact with the div element it relies on. */}
             <Script data-id={WINDWARD_EMBEDDED_SCRIPT_ID}
-                    src={`${process.env.NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN}/embed.min.js?${urlParams}`}></Script>
+                    src={getEmbeddedScriptSrc(urlParams)}></Script>
         </>
     ) : null;
 }
