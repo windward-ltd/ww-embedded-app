@@ -5,6 +5,7 @@
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
 - [Usage](#usage)
+- [Running locally with Marint](#running-locally-with-marint)
 - [Misc](#misc)
 
 ## Getting Started
@@ -54,6 +55,19 @@ EMBEDDED_APP_SCRIPT_CLIENT_SECRET=<clientSecret>
 Please note that the environment variables defined with the `NEXT_PUBLIC_` prefix are exposed to the browser.
 As explained [here](https://nextjs.org/docs/pages/building-your-application/configuring/environment-variables#exposing-environment-variables-to-the-browser).
 
+Put real values, especially `EMBEDDED_APP_SCRIPT_CLIENT_SECRET`, in `.env.local` (gitignored), never in the tracked `.env`.
+
+### Embedded Marint
+The same page hosts embedded Marint instead of OFV: point `NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN` at the Marint app origin and use the Marint client's credentials. The following variables are optional:
+```env
+EMBEDDED_APP_DEMO_TENANT_ID=<tenantId>          # default: tenantId_demo
+EMBEDDED_APP_DEMO_USER_ID=<userId>              # default: userId_demo
+EMBEDDED_APP_DEMO_USER_EMAIL=<email>
+EMBEDDED_APP_DEMO_USER_NAME=<name>
+NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_FILE=embed.js   # default: embed.min.js
+```
+Set `EMBEDDED_APP_DEMO_USER_ID` to sign Marint in as a meaningful end user.
+
 ## Usage
 ![Company Embedded Widget Diagram](public/windwardEmbeddedWidget.png)
 Windward's GraphQL API expects to receive the following variables in order to return a valid code:
@@ -62,14 +76,17 @@ embeddedAppCode({
    clientId: 'clientId', // mandatory
    clientSecret: 'clientSecret', // mandatory
    metadata: {
-       tenantId: 'tenantId' // mandatory
+       tenantId: 'tenantId', // mandatory
+       userId: 'userId', // mandatory for embedded Marint
+       email: 'user@example.com', // optional, embedded Marint only
+       name: 'User Name' // optional, embedded Marint only
    }
 })
 ```
 
 Please note, passing a `tenantId` is required in order to show only the specific tenant shipments.
 
-For an embedded Marint client, `metadata` also identifies the customer's end user: `userId` (mandatory), `email` and `name`. Windward signs Marint in as that end user. This example page reads them from `EMBEDDED_APP_DEMO_TENANT_ID`, `EMBEDDED_APP_DEMO_USER_ID`, `EMBEDDED_APP_DEMO_USER_EMAIL` and `EMBEDDED_APP_DEMO_USER_NAME`, and points `NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN` at the Marint app origin. OFV clients ignore these fields.
+For an embedded Marint client, `userId`, `email` and `name` identify the customer's end user, and Windward signs Marint in as that end user. OFV clients ignore these fields. This example page reads them from the variables listed in [Embedded Marint](#embedded-marint).
 
 ---
 
@@ -96,6 +113,24 @@ However, should you choose another technology we have provided the following HTM
 
 After inserting our widget to your codebase and providing it the code from our API you should be able to see our app embedded inside yours.
 
+
+## Running locally with Marint
+The QA Frontegg login accepts cross-origin calls only from `http://localhost:3000`, so run marint-app on port 3000 and this host on another port.
+
+1. Start marint-app on `http://localhost:3000`.
+2. In this repo's `.env.local` set the Marint client's credentials and:
+   ```env
+   NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_ORIGIN=http://localhost:3000
+   NEXT_PUBLIC_EMBEDDED_APP_SCRIPT_FILE=embed.js
+   ```
+   The marint-app dev server serves `embed.js`; its production build serves the default `embed.min.js`.
+3. Run this host on port 3001:
+   ```bash
+   npm run dev -- -p 3001
+   ```
+4. Open [http://localhost:3001](http://localhost:3001).
+
+Node.js 18 works with this repo's Next.js 13.4.4 (checked with 18.20.3).
 
 ## Misc
 
